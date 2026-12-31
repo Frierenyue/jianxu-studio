@@ -24,6 +24,9 @@ async function initStorage(){
   })
   const state=await dbCall('readonly',o=>o.get('board'))
   workspace=state||exampleSet()
+  if(state && workspace.jobs.some(j=>j.demo&&jobKey(j)==='JX002-v1') && !workspace.tasks.some(t=>t.id==='JX002-v1')){
+   workspace.tasks.push({id:'JX002-v1',state:'done',result:clone(LIBRARY.samples['JX002-v1']),pct:1,example:true,ext:'mp4'})
+  }
   let keys=await dbCall('readonly',o=>o.getAllKeys())
   for(let k of keys)if(k!=='board'){let f=await dbCall('readonly',o=>o.get(k));if(f)mediaURLs.set(k,URL.createObjectURL(f))}
  }catch{workspace=exampleSet();storageOK=false}
@@ -164,6 +167,14 @@ async function api(cmd,b={}){
 }
 function mutate(s,cmd,b){
  let k=b.version
+ if(cmd==='webTrial'){
+  const sample=clone(LIBRARY.jobs.find(x=>x.id==='JX002'))
+  const prev=s.jobs.find(j=>j.id===sample.id)
+  ensure(prev?.demo,'找不到试跑任务')
+  current(s,jobKey(prev),true)
+  if(prev.rev>1&&prev.writer!=='样片试跑')return saveJob(s,sample,null,true,true,'样片试跑')
+  return saveJob(s,sample,prev,true,true,'样片试跑')
+ }
  if(cmd==='new'){
   ensure(b.jobs.length&&b.jobs.length<=50,'一次新建 1 至 50 条')
   return {results:b.jobs.map(row=>saveJob(s,cleanStart(row)))}

@@ -68,6 +68,7 @@ function state(j){
 const baseRows=()=>D.jobs.filter(j=>(!batch||j.batch===batch)&&(!type||j.kind===type)&&(!query||[j.title,j.id,j.batch,j.channel].join(' ').toLowerCase().includes(query.toLowerCase()))),visible=()=>baseRows().filter(j=>!filter||state(j).group===filter),chosen=()=>visible().filter(j=>!picked.size||picked.has(j.id))
 function board(){
  $('#main').innerHTML=`<div class="intro split"><div class="row"><h1>制作看板</h1>${sel('batch',{'':'全部批次',...Object.fromEntries(unique(D.jobs.map(j=>j.batch)).map(x=>[x,x]))},batch,'class="batch" aria-label="选择批次"')}</div><div class="row" id="qctl"></div></div>
+ <div class="linebar" id="linebar" aria-label="制作流程"></div>
  <div class="progress" id="progress"></div>
  <div class="layout"><div class="panel"><div class="tools">
  <div class="row">${sel('type',{'':'全部类型',...D.kinds},type,'aria-label="筛选类型"')}<div class="search">${I('find')}<input type="search" placeholder="搜索片名" value="${e(query)}" id="search"></div></div>
@@ -86,7 +87,8 @@ function drawList(){
   let count=k?q.filter(s=>s.group===k).length:num
   return `<button class="metric ${filter===k?'sel':''}" data-do="filter" data-v="${k}" title="${k?'筛选'+t:'显示全部'}"><div class="row"><b class="${c}">${count}${k?'':'<span> / '+base.length+'</span>'}</b><span>${t}</span></div>${meter(count/n,c)}</button>`
  }).join('')
- el('qctl').innerHTML=B('cloud','Seedance','quiet small','spark')+B('intake','分镜回传','quiet small','up')+B('pause',D.paused?'继续队列':'暂停队列','quiet small',D.paused?'play':'pause')+B('archive','批量交付','small','out')
+ webRibbon(base)
+ el('qctl').innerHTML=B('webGuide','自动制作','small','spark')+B('webTrial','样片试跑','quiet small','play')+B('pause',D.paused?'继续队列':'暂停队列','quiet small',D.paused?'play':'pause')+B('archive','批量交付','small','out')
  const xs=chosen(),need=xs.filter(j=>state(j).group==='ready'||state(j).t.state==='error').length
  el('bulk').innerHTML=(picked.size?`<small>已选 ${picked.size}</small>`:'')+(xs.some(j=>state(j).t.state==='ready')?B('remove','移出队列','quiet small'):'')+B('queue','批量合成'+(need?' · '+need:''),'small','play')
  const run=D.tasks.find(t=>t.state==='running'&&base.some(j=>key(j)===t.id))
@@ -123,6 +125,7 @@ function preview(){
  }
  const issue=t.error||notes[0]?.text||r?.warnings?.[0]
  $('#side .bottom').innerHTML=`<div><div class="split"><h2 class="ell">${e(j.title)}</h2>${pill(text,color)}</div><p class="dim">${j.id}　·　${D.kinds[j.kind]}　·　${done?r.width+' × '+r.height:sec(a.duration)}${j.demo?'　·　样片':''}</p></div>
+ ${done?B('webTracks','查看分轨 · '+webLayers(j).length+' 轨','small','film',k):''}
  ${issue?`<p class="listmsg warm ell" title="${e(issue)}">${e(issue)}</p>`:''}
  <div class="row">${B('edit','编辑','grow','edit',j.id)}${done?(j.pass?link(k,'zip','交付','pri grow'):B('review','审片','pri grow','play',j.id)):a.busy?B('cloud','查看进度','pri grow','spark'):a.script&&j.approved&&!a.missing.length?['ready','running'].includes(t.state)?pill(text,color):B('queueOne',t.state==='error'?'重试':'合成','pri grow','play',j.id):B('edit',!a.script?'写文稿':!j.approved?'审稿':'补素材','pri grow','plus',j.id)}</div>`
 }
@@ -544,6 +547,12 @@ async function doAction(cmd,v,button){
  case 'uploadCsv':pick('.csv',async([f])=>{let t=await f.text();let r=await api('metrics',{csv:t});await sync(true);toast('已导入 '+r.count+' 行，其中更新 '+r.replace+' 行')});break
  case 'productionCSV':productionCSV();break
  case 'csvTemplate':case 'csvFull':{let r=await api('csv',{template:cmd==='csvTemplate'});saveText(r.text,cmd==='csvTemplate'?'投放回传模板.csv':'投放明细.csv');break}
+ case 'webGuide':webGuide();break
+ case 'webTrial':await webTrial();break
+ case 'webQueue':webQueue();break
+ case 'webTracks':webTracks(v);break
+ case 'webSeek':{const [id,second]=v.split(':');closeDlg();if(focus!==id||!el('player')){jump(id,'');render()}const p=el('player');if(p){p.scrollIntoView({block:'nearest'});if(p.readyState<2){p.preload='auto';await onceMedia(p,'loadeddata',10000)}await seekTo(p,+second);await p.play()}break}
+ case 'webPack':await webPack(v);break
  case 'manual':manual();break
  case 'settings':settings();break
  case 'buddy':buddy(tab==='board'&&picked.size?chosen():[]);break

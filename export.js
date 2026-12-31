@@ -51,7 +51,7 @@ function fileButton(k,x,n,cls){
  if(x==='zip')return B('delivery',n,cls,'box',k)
  return B('shotPlan','脚本单',cls,'note',k)
 }
-function jyButton(){return '<small>可下载成片导入剪映，字幕已烧录。SRT 可供另行剪辑。</small>'}
+function jyButton(j){return B('webTracks','查看分轨','small','film',key(j))}
 function settings(){
  modal('settings','网页版设置',`<div class="stack"><div class="box stack">
  <div class="split">浏览器合成 ${pill(supportsRecord()?'可用':'仅预览',supportsRecord()?'success':'warm')}</div>
@@ -62,10 +62,10 @@ function settings(){
 }
 function manual(){
  modal('help','从需求到交付',`<div class="stack">${[
- ['先试一条','在制作看板点「橙香美式 · 补拍第三镜」，选择「补素材」，给第 3 镜选择「咖啡入杯」，再点「确认并制作」。'],
+ ['先试一条','点「样片试跑」自动合成 15 秒橙香美式广告，完成后在右侧点「查看分轨」。'],
  ['批量制作','每行一条，可粘贴表格。未勾选时，批量操作作用于全部筛选结果。合成时保留页面在前台，约需一条片子的时长。'],
  ['接入素材','WorkBuddy 用于复制脚本需求，Seedance 用于整理画面描述。外部工具需自行打开。下载的视频可以按清单批量回传。配音需自行导入。'],
- ['审片与交付','点审片可定位留言、退回修改、对比版本。通过后可以批量下载成片、字幕和脚本。网页不直接操作剪映。'],
+ ['审片与交付','点「查看分轨」可定位镜头和导出分镜素材。审片通过后可批量下载成片、字幕和脚本。网页不直接操作剪映。'],
  ['查看效果','在「数据复盘」导入 UTF-8 投放 CSV，按天记录各版本的实际表现。示范任务不计入正式数据。']
  ].map(([a,b])=>`<div><h3 class="accent">${a}</h3><p>${b}</p></div>`).join('')}</div>`)
 }
@@ -82,7 +82,7 @@ function cloud(){
  modal('cloud','Seedance · 待生成分镜',`<div class="stack">
  <p>复制提示词到即梦，用 Seedance 生成 9:16 竖屏视频。按清单保存后，可在「分镜回传」一次补齐多个镜头。</p>
  ${still.length?still.map(({j,i})=>`<div class="box stack tight"><strong>${e(j.title)} · 第 ${i+1} 镜</strong><small class="mono">${key(j).replace('-v','_v')}_S0${i+1}.mp4</small><p>${e(j.shots[i].prompt)}</p></div>`).join(''):'<div class="empty">当前没有已审稿且缺镜的广告。先在看板选择待补镜头的任务。</div>'}
- <small>网页版不会代为下单或扣除积分。</small></div>`,still.length?B('copyPrompts','复制提示词','pri','note'):B('close','知道了'),'mid',`<a href="https://jimeng.jianying.com/" class="btn" target="_blank" rel="noopener noreferrer">打开即梦 ↗</a>`)
+ <small>网页版不会代为下单或扣除积分。</small></div>`,(still.length?B('intake','分镜回传','','up')+B('copyPrompts','复制提示词','pri','note'):B('intake','分镜回传','','up')),'mid',`<a href="https://jimeng.jianying.com/" class="btn" target="_blank" rel="noopener noreferrer">打开即梦 ↗</a>`)
 }
 function cloudList(){}
 function timeline(j){

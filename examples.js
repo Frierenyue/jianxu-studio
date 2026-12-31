@@ -442,6 +442,25 @@ const LIBRARY={
     "0 处疑似黑帧 · 0 处疑似定帧"
    ],
    "elapsed": 4.24
+  },
+  "JX002-v1": {
+   "duration": 15,
+   "width": 540,
+   "height": 960,
+   "frames": 360,
+   "audio": 1,
+   "warnings": [],
+   "peak": -2.9,
+   "black": [],
+   "freeze": [],
+   "checked": true,
+   "info": [
+    "H.264 · 540 × 960",
+    "15.00 秒 · 360 帧",
+    "AAC · 峰值 -2.9 dB",
+    "0 处疑似黑帧 · 0 处疑似定帧"
+   ],
+   "elapsed": 5.25
   }
  }
 };
